@@ -11,7 +11,11 @@ npm ci
 npm run dev
 ```
 
-`npm run lint` でコードを検査し、`npm run build` で型検査と本番ビルドを行います。生成物は `dist/` です。`npm run preview` で生成物をローカル確認できます。
+`npm run lint` で ESLint と Stylelint によるコード・CSS の検索を実施します。`npm run lint:fix` で空行を含む自動修正を行えます。
+
+`npm run build` で型検査と本番ビルドを行います。生成物は `dist/` です。
+
+`npm run preview` で生成物をローカル確認できます。
 
 ## GitHub Pages
 
@@ -44,7 +48,9 @@ Git リポジトリを Pages に接続し、次の設定を指定します。
 
 ## その他のコマンド
 
-- `npm run lint:fix` — ESLint の自動修正
+- `npm run lint:fix` — ESLint・Stylelint の自動修正
+- `npm run lint:js` — JavaScript・TypeScript・Vue の検査
+- `npm run lint:css` — CSS の検査
 - `npm run typecheck` — TypeScript・Vue の型検査
 - `npm run format` — Prettier による整形
 - `npm run format:check` — 整形の検査

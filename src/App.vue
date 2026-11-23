@@ -197,6 +197,7 @@ watch(
   ],
   () => nextTick(renderPreview),
 )
+
 onMounted(() => {
   renderPreview()
   updateLayoutScrollState()
@@ -209,12 +210,14 @@ onMounted(() => {
 function chooseImage() {
   fileInput.value?.click()
 }
+
 function onFileChange(event: Event) {
   const input = event.currentTarget as HTMLInputElement
   const file = input.files?.[0]
   loadImage(file)
   input.value = ''
 }
+
 function loadImage(file: File | undefined | null) {
   if (!file) return
   imageError.value = ''
@@ -260,6 +263,7 @@ function loadImage(file: File | undefined | null) {
   }
   image.src = url
 }
+
 function preventFileNavigation(event: DragEvent) {
   const dataTransfer = event.dataTransfer
   if (!dataTransfer || !Array.from(dataTransfer.types).includes('Files')) return
@@ -267,6 +271,7 @@ function preventFileNavigation(event: DragEvent) {
   if (event.type === 'dragover') dataTransfer.dropEffect = 'none'
   else dropTarget.value = null
 }
+
 function onDragOver(event: DragEvent, target: DropTarget) {
   const dataTransfer = event.dataTransfer
   if (!dataTransfer || !Array.from(dataTransfer.types).includes('Files')) return
@@ -275,11 +280,13 @@ function onDragOver(event: DragEvent, target: DropTarget) {
   dataTransfer.dropEffect = 'copy'
   dropTarget.value = target
 }
+
 function onDragLeave(event: DragEvent) {
   const element = event.currentTarget as HTMLElement
   if (!element.contains(event.relatedTarget as Node | null))
     dropTarget.value = null
 }
+
 function onDrop(event: DragEvent) {
   event.preventDefault()
   event.stopPropagation()
@@ -292,11 +299,13 @@ function onDrop(event: DragEvent) {
   }
   loadImage(files[0])
 }
+
 function resetImage() {
   imageZoom.value = 100
   imageX.value = 0
   imageY.value = 0
 }
+
 function resetArtFrame() {
   const nextOffsets = { ...artOffsets.value }
   const nextSizes = { ...artSizes.value }
@@ -305,11 +314,13 @@ function resetArtFrame() {
   artOffsets.value = nextOffsets
   artSizes.value = nextSizes
 }
+
 function resetTextPositions() {
   const next = { ...textOffsets.value }
   delete next[activeTemplate.value]
   textOffsets.value = next
 }
+
 function pointerPosition(event: PointerEvent): CanvasPoint | null {
   const rect = (
     event.currentTarget as HTMLCanvasElement
@@ -324,6 +335,7 @@ function pointerPosition(event: PointerEvent): CanvasPoint | null {
       previewGeometry.bleedY,
   }
 }
+
 function textAtPointer(position: CanvasPoint | null): TextRegion | null {
   if (!position) return null
   return (
@@ -338,6 +350,7 @@ function textAtPointer(position: CanvasPoint | null): TextRegion | null {
       ) ?? null
   )
 }
+
 function currentArtFrame(): ArtFrame {
   return getArtFrame(
     selectedTemplate.value,
@@ -347,6 +360,7 @@ function currentArtFrame(): ArtFrame {
     currentArtSize.value,
   )
 }
+
 function artFrameAtPointer(position: CanvasPoint | null): ArtFrame | null {
   if (!position) return null
   const frame = currentArtFrame()
@@ -357,6 +371,7 @@ function artFrameAtPointer(position: CanvasPoint | null): ArtFrame | null {
     ? frame
     : null
 }
+
 function resizeHandleAtPointer(position: CanvasPoint | null): ArtFrame | null {
   if (!position) return null
   const frame = currentArtFrame()
@@ -367,6 +382,7 @@ function resizeHandleAtPointer(position: CanvasPoint | null): ArtFrame | null {
     ? frame
     : null
 }
+
 function pointerDown(event: PointerEvent) {
   const position = pointerPosition(event)
   const resizeFrame = resizeHandleAtPointer(position)
@@ -412,6 +428,7 @@ function pointerDown(event: PointerEvent) {
   const canvas = event.currentTarget as HTMLCanvasElement
   canvas.setPointerCapture(event.pointerId)
 }
+
 function pointerMove(event: PointerEvent) {
   if (!dragStart) {
     const position = pointerPosition(event)
@@ -492,6 +509,7 @@ function pointerMove(event: PointerEvent) {
     },
   }
 }
+
 function pointerUp(event: PointerEvent) {
   isDragging.value = false
   draggingText.value = null
@@ -506,11 +524,13 @@ function pointerUp(event: PointerEvent) {
   if (canvas.hasPointerCapture(event.pointerId))
     canvas.releasePointerCapture(event.pointerId)
 }
+
 function pointerLeave() {
   hoveredText.value = null
   hoveredArtFrame.value = false
   hoveredResizeHandle.value = false
 }
+
 function canvasSizeForExport(
   paperSize: PaperSizeId,
   dpi: number,
@@ -524,6 +544,7 @@ function canvasSizeForExport(
     height: Math.round(paper.height * pixelsPerMm),
   }
 }
+
 async function exportPng() {
   if (isExporting.value) return
   isExporting.value = true
@@ -580,6 +601,7 @@ async function exportPng() {
     isExporting.value = false
   }
 }
+
 onBeforeUnmount(() => {
   if (objectUrl) URL.revokeObjectURL(objectUrl)
   objectUrl = null

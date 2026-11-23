@@ -16,6 +16,7 @@ import type {
 const pageFontFamily = "'Noto Sans JP', sans-serif"
 const accentColor = '#22b8cf'
 const bleedGuideColor = '#dd4730'
+
 export const defaultBleedWidthMm = 3
 
 export const paperSizes: PaperSizes = {

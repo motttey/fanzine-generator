@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import stylistic from '@stylistic/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import prettier from 'eslint-config-prettier/flat'
 import vue from 'eslint-plugin-vue'
@@ -25,4 +26,15 @@ export default [
     languageOptions: { globals: globals.node },
   },
   prettier,
+  {
+    files: ['**/*.js', 'src/**/*.vue', 'src/lib/**/*.ts'],
+    plugins: { '@stylistic': stylistic },
+    rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: '*', next: ['function', 'export'] },
+        { blankLine: 'always', prev: ['function', 'export'], next: '*' },
+      ],
+    },
+  },
 ]
