@@ -107,6 +107,7 @@ export interface ExportSettings {
   size: PaperSizeId
   dpi: 150 | 300
   includeBleed: boolean
+  bleedWidthMm: number
 }
 
 export interface GeneratorState {
@@ -149,6 +150,7 @@ export interface DrawPageOptions {
   template: LayoutTemplate
   paperSize: PaperSizeId
   includeBleed: boolean
+  bleedWidthMm?: number
   backgroundColor?: string
   showBackgroundGradient: boolean
   image?: HTMLImageElement | null

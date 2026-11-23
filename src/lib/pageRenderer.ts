@@ -16,7 +16,7 @@ import type {
 const pageFontFamily = "'Noto Sans JP', sans-serif"
 const accentColor = '#22b8cf'
 const bleedGuideColor = '#dd4730'
-export const bleedWidthMm = 3
+export const defaultBleedWidthMm = 3
 
 export const paperSizes: PaperSizes = {
   A5: { width: 148, height: 210, label: '148 × 210 mm' },
@@ -24,7 +24,11 @@ export const paperSizes: PaperSizes = {
   A4: { width: 210, height: 297, label: '210 × 297 mm' },
 }
 
-export function getPageSize(paperSize: PaperSizeId, includeBleed: boolean) {
+export function getPageSize(
+  paperSize: PaperSizeId,
+  includeBleed: boolean,
+  bleedWidthMm = defaultBleedWidthMm,
+) {
   const paper = paperSizes[paperSize]
   const bleed = includeBleed ? bleedWidthMm : 0
   return { width: paper.width + bleed * 2, height: paper.height + bleed * 2 }
@@ -35,8 +39,9 @@ export function getPageGeometry(
   height: number,
   paperSize: PaperSizeId,
   includeBleed: boolean,
+  bleedWidthMm = defaultBleedWidthMm,
 ): PageGeometry {
-  const size = getPageSize(paperSize, includeBleed)
+  const size = getPageSize(paperSize, includeBleed, bleedWidthMm)
   const bleed = includeBleed ? bleedWidthMm : 0
   const bleedX = (width * bleed) / size.width
   const bleedY = (height * bleed) / size.height
@@ -259,6 +264,7 @@ export function drawPage(
     template,
     paperSize,
     includeBleed,
+    bleedWidthMm = defaultBleedWidthMm,
     backgroundColor = template.backgroundColor,
     showBackgroundGradient,
     image,
@@ -279,7 +285,13 @@ export function drawPage(
     trimHeight: height,
     bleedX,
     bleedY,
-  } = getPageGeometry(canvasWidth, canvasHeight, paperSize, includeBleed)
+  } = getPageGeometry(
+    canvasWidth,
+    canvasHeight,
+    paperSize,
+    includeBleed,
+    bleedWidthMm,
+  )
   const u = width / 100
   const red = Number.parseInt(backgroundColor.slice(1, 3), 16)
   const green = Number.parseInt(backgroundColor.slice(3, 5), 16)

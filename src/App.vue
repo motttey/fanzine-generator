@@ -16,7 +16,7 @@ import type {
   TextRegion,
 } from './@types/generator'
 import {
-  bleedWidthMm,
+  defaultBleedWidthMm,
   drawPage,
   getArtFrame,
   getArtResizeHandle,
@@ -51,6 +51,7 @@ const imageY = ref(0)
 const exportSize = ref<PaperSizeId>('A5')
 const exportDpi = ref(300)
 const includeBleed = ref(true)
+const bleedWidthMm = ref(defaultBleedWidthMm)
 const isDragging = ref(false)
 const draggingText = ref<LayoutElementId | null>(null)
 const hoveredText = ref<LayoutElementId | null>(null)
@@ -96,7 +97,7 @@ const selectedBackgroundColor = computed({
 })
 const selectedPaper = computed(() => paperSizes[exportSize.value])
 const outputSize = computed(() =>
-  getPageSize(exportSize.value, includeBleed.value),
+  getPageSize(exportSize.value, includeBleed.value, bleedWidthMm.value),
 )
 const targetPreviewWidth = computed(
   () => `${(80 * outputSize.value.width) / outputSize.value.height}vh`,
@@ -123,6 +124,7 @@ function renderPreview() {
     displayHeight,
     exportSize.value,
     includeBleed.value,
+    bleedWidthMm.value,
   )
   const dpr = window.devicePixelRatio || 1
   canvas.width = Math.round(displayWidth * dpr)
@@ -135,6 +137,7 @@ function renderPreview() {
     template: selectedTemplate.value,
     paperSize: exportSize.value,
     includeBleed: includeBleed.value,
+    bleedWidthMm: bleedWidthMm.value,
     backgroundColor: selectedBackgroundColor.value,
     showBackgroundGradient: showBackgroundGradient.value,
     image: artwork.value,
@@ -183,6 +186,7 @@ watch(
     imageY,
     exportSize,
     includeBleed,
+    bleedWidthMm,
     artwork,
     textOffsets,
     artOffsets,
@@ -511,9 +515,10 @@ function canvasSizeForExport(
   paperSize: PaperSizeId,
   dpi: number,
   withBleed: boolean,
+  bleedWidth: number,
 ) {
   const pixelsPerMm = dpi / 25.4
-  const paper = getPageSize(paperSize, withBleed)
+  const paper = getPageSize(paperSize, withBleed, bleedWidth)
   return {
     width: Math.round(paper.width * pixelsPerMm),
     height: Math.round(paper.height * pixelsPerMm),
@@ -529,7 +534,8 @@ async function exportPng() {
     const paperSize = exportSize.value
     const dpi = exportDpi.value
     const withBleed = includeBleed.value
-    const size = canvasSizeForExport(paperSize, dpi, withBleed)
+    const bleedWidth = bleedWidthMm.value
+    const size = canvasSizeForExport(paperSize, dpi, withBleed, bleedWidth)
     const canvas = document.createElement('canvas')
     canvas.width = size.width
     canvas.height = size.height
@@ -539,6 +545,7 @@ async function exportPng() {
       template: selectedTemplate.value,
       paperSize,
       includeBleed: withBleed,
+      bleedWidthMm: bleedWidth,
       backgroundColor: selectedBackgroundColor.value,
       showBackgroundGradient: showBackgroundGradient.value,
       image: artwork.value,
@@ -560,7 +567,7 @@ async function exportPng() {
     })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
-    link.download = `doujin-page-${paperSize.toLowerCase()}-${dpi}dpi${withBleed ? '-bleed3mm' : ''}.png`
+    link.download = `doujin-page-${paperSize.toLowerCase()}-${dpi}dpi${withBleed ? `-bleed${bleedWidth}mm` : ''}.png`
     link.href = url
     document.body.append(link)
     link.click()
@@ -749,6 +756,18 @@ onBeforeUnmount(() => {
           />
           断ち落とし（塗り足し）を追加
           <strong>四辺 {{ bleedWidthMm }} mm</strong>
+        </label>
+        <label class="bleed-width-control">
+          塗り足しの幅（四辺）<output>{{ bleedWidthMm }} mm</output>
+          <input
+            v-model.number="bleedWidthMm"
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            :disabled="!includeBleed"
+            aria-describedby="bleed-description"
+          />
         </label>
         <p id="bleed-description">
           仕上がりの外側に背景・画像を延ばします。ガイド線は PNG

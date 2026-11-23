@@ -304,7 +304,8 @@ button {
   margin: 0;
   accent-color: var(--accent-color);
 }
-.image-controls label {
+.image-controls label,
+.bleed-width-control {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -315,15 +316,20 @@ button {
 .image-controls label:first-of-type {
   margin-top: 4px;
 }
-.image-controls output {
+.image-controls output,
+.bleed-width-control output {
   color: var(--accent-color);
   font-size: 11px;
 }
-.image-controls input {
+.image-controls input,
+.bleed-width-control input {
   grid-column: 1 / -1;
   width: 100%;
   margin-top: 7px;
   accent-color: var(--accent-color);
+}
+.bleed-width-control:has(input:disabled) {
+  opacity: 0.5;
 }
 .text-fields label,
 .select-row label {
